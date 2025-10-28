@@ -4,8 +4,7 @@ import moment from 'moment';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { TabBar, TabView } from 'react-native-tab-view';
-import axios from 'axios';
-import { getBaseURL, API_ENDPOINTS } from '../config/api';
+import { statsStorageService } from '../services/storageService';
 import PieChart from 'react-native-pie-chart';
 
 
@@ -32,27 +31,20 @@ const StatsScreen = () => {
  const fetchExpenses=async()=>{
   try {
     setIsLoading(true);
-    console.log("Fetching expenses for date:", date);
+    console.log("Loading expenses for stats from local storage for date:", date);
     
-    const response = await axios.get(`${getBaseURL()}${API_ENDPOINTS.expenses}`, {
-      params: { date } 
-    });
-    console.log(response)
+    const result = statsStorageService.getExpensesForStats(date);
     
-    if (response.data.success) {
-      setExpenses(response.data.data || []);
-      ;
-      console.log(` Loaded ${response.data.count} expenses`);
+    if (result.success) {
+      setExpenses(result.data || []);
+      console.log(`✅ Loaded ${result.count} expenses for stats from local storage`);
     } else {
-      console.log(" API returned error:", response.data.message);
+      console.log("❌ Storage error:", result.message);
       setExpenses([]);
     }
     console.log("expense in stats",expenses)
   } catch (error) {
-    console.log("Error fetching expenses:", error);
-    if (error.code === 'NETWORK_ERROR' || error.message === 'Network Error') {
-      console.log('Network Error: Make sure your backend server is running');
-    }
+    console.log("Error loading expenses from storage:", error);
     setExpenses([]);
   } finally {
     setIsLoading(false);

@@ -14,8 +14,7 @@ import React, {useState} from 'react';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import moment from 'moment';
 import {useNavigation} from '@react-navigation/native';
-import axios from 'axios';
-import { getBaseURL, API_ENDPOINTS } from '../config/api';
+import { expenseStorageService } from '../services/storageService';
 
 const CreateExpense = () => {
   const [option, setOption] = useState('Income');
@@ -120,7 +119,7 @@ const CreateExpense = () => {
   };
 
   const handleCreateExpense = async () => {
-    console.log("here")
+    console.log("Saving expense to local storage...")
     
     // Validate required fields
     if (!account || !category || !input) {
@@ -141,32 +140,25 @@ const CreateExpense = () => {
         note: note,
         day: currentDate.format('DD ddd'),
       };
-      console.log("2")
 
-      const response = await axios.post(
-        `${getBaseURL()}${API_ENDPOINTS.expenses}`,
-        expense,
-      );
-      console.log("3")
-
-      setOption('');
-      setDescription('');
-      setAccount('');
-      setCategory('');
-      setInput('');
-      setNote('');
-
-      navigation.goBack();
-    } catch (error) {
-      console.log("Error in creating expenses");
-      if (error.code === 'NETWORK_ERROR' || error.message === 'Network Error') {
-        console.log('Network Error: Make sure your backend server is running and accessible');
-        
-        alert('Network Error: Please check your connection and try again');
+      const result = expenseStorageService.createExpense(expense);
+      
+      if (result.success) {
+        console.log(" Expense saved to local storage successfully");
+        setOption('');
+        setDescription('');
+        setAccount('');
+        setCategory('');
+        setInput('');
+        setNote('');
+        navigation.goBack();
       } else {
-        console.log('Error', error);
-        alert('Error creating expense. Please try again.');
+        console.log(" Failed to save expense:", result.message);
+        alert(`Error: ${result.message}`);
       }
+    } catch (error) {
+      console.log("Error saving expense to storage:", error);
+      alert('Error saving expense. Please try again.');
     }
     finally{
       setIsLoading(false);
@@ -185,7 +177,7 @@ const CreateExpense = () => {
           }}>
           <Ionicons name="search-outline" size={23} color="#505050" />
 
-          <Text>Expense</Text>
+          <Text>Expenses</Text>
 
           <Ionicons name="filter-outline" size={23} color="#505050" />
         </View>

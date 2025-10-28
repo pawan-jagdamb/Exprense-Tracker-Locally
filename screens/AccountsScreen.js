@@ -1,8 +1,7 @@
 import {StyleSheet, Text, View, ActivityIndicator} from 'react-native';
 import React, {useState, useEffect} from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import axios from 'axios';
-import { getBaseURL, API_ENDPOINTS } from '../config/api';
+import { accountStorageService } from '../services/storageService';
 
 const AccountsScreen = () => {
   const [expenses, setExpenses] = useState([]);
@@ -21,22 +20,19 @@ const AccountsScreen = () => {
   const fetchExpenses = async () => { 
     try {
       setIsLoading(true);
-      console.log("Fetching all expenses for accounts...");
+      console.log("Loading all expenses for accounts from local storage...");
       
-      const response = await axios.get(`${getBaseURL()}${API_ENDPOINTS.expenses}`);
+      const result = accountStorageService.getAccountSummary();
       
-      if (response.data.success) {
-        setExpenses(response.data.data || []);
-        console.log(`✅ Loaded ${response.data.data?.length || 0} expenses for accounts`);
+      if (result.success) {
+        setExpenses(result.data || []);
+        console.log(`✅ Loaded ${result.data?.length || 0} expenses for accounts from local storage`);
       } else {
-        console.log("❌ API returned error:", response.data.message);
+        console.log(" Storage error:", result.message);
         setExpenses([]);
       }
     } catch (error) {
-      console.log(' Error fetching expenses:', error);
-      if (error.code === 'NETWORK_ERROR' || error.message === 'Network Error') {
-        console.log('Network Error: Make sure your backend server is running');
-      }
+      console.log('❌ Error loading expenses from storage:', error);
       setExpenses([]);
     } finally {
       setIsLoading(false);

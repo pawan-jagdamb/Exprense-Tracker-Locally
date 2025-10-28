@@ -5,13 +5,11 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import moment from 'moment';
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import axios from 'axios';
-import { getBaseURL, API_ENDPOINTS } from '../config/api';
+import { expenseStorageService } from '../services/storageService';
 import Modal from 'react-native-modal';
 
 
 const HomeScreen = () => {
-  console.log("base url is ",getBaseURL())
   const [option, setOption] = useState('Daily');  
   const navigation= useNavigation();
   const [currentDate, setCurrentDate] = useState(moment());
@@ -37,26 +35,20 @@ const HomeScreen = () => {
  const fetchExpenses=async()=>{
   try {
     setIsLoading(true);
-    console.log("Fetching expenses for date:", date);
+    console.log("Loading expenses for date:", date);
     
-    const response = await axios.get(`${getBaseURL()}${API_ENDPOINTS.expenses}`, {
-      params: { date } 
-    });
-    console.log(response)
+    const result = expenseStorageService.getExpensesByDate(date);
     
-    if (response.data.success) {
-      setExpenses(response.data.data || []);
-      console.log(` Loaded ${response.data.count} expenses`);
+    if (result.success) {
+      setExpenses(result.data || []);
+      console.log(` Loaded ${result.count} expenses from local storage`);
     } else {
-      console.log(" API returned error:", response.data.message);
+      console.log(" Storage error:", result.message);
       setExpenses([]);
     }
     
   } catch (error) {
-    console.log("Error fetching expenses:", error);
-    if (error.code === 'NETWORK_ERROR' || error.message === 'Network Error') {
-      console.log('Network Error: Make sure your backend server is running');
-    }
+    console.log("Error loading expenses from storage:", error);
     setExpenses([]);
   } finally {
     setIsLoading(false);
@@ -329,7 +321,7 @@ const days=generateDaysForMonth(currentDate);
             <ScrollView>
               <View>
                 {Object.keys(groupedExpenses).map((item, index) => {
-                  const totalExpense = groupedExpenses[item]
+                  {/* const totalExpense = groupedExpenses[item]
                     .filter(expense => expense.type == 'Expense')
                     .reduce(
                       (sum, expense) => sum + parseFloat(expense.amount),
@@ -341,7 +333,7 @@ const days=generateDaysForMonth(currentDate);
                     .reduce(
                       (sum, expense) => sum + parseFloat(expense.amount),
                       0,
-                    );
+                    ); */}
                     console.log("totalExpense",totalExpense)
 
 
